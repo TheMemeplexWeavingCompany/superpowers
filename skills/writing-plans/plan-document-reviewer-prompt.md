@@ -23,6 +23,7 @@ Task tool (general-purpose):
     | Spec Alignment | Plan covers spec requirements, no major scope creep |
     | Task Decomposition | Tasks have clear boundaries, steps are actionable |
     | Buildability | Could an engineer follow this plan without getting stuck? |
+    | Checkpoints (if plan references build-and-evaluate) | At least one `[checkpoint]` exists, every checkpoint has `**Evaluate:**` line, evaluate lines describe observable behavior not implementation, plan header includes `**Dev server:**` if app needs running server |
 
     ## Calibration
 
