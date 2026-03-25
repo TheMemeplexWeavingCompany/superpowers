@@ -49,7 +49,7 @@ This structure informs the task decomposition. Each task should produce self-con
 ```markdown
 # [Feature Name] Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. If the plan has `[checkpoint]` annotations, use superpowers:build-and-evaluate instead. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** [One sentence describing what this builds]
 
@@ -110,6 +110,35 @@ git commit -m "feat: add specific feature"
 - Reference relevant skills with @ syntax
 - DRY, YAGNI, TDD, frequent commits
 
+## Checkpoint Annotations
+
+When the plan uses `superpowers:build-and-evaluate` as its sub-skill, tasks that
+produce testable output should be annotated with `[checkpoint]`:
+
+````markdown
+### Task 3: Build task list UI [checkpoint]
+- Render tasks, create/edit/delete from the frontend
+- Files: `src/components/TaskList.tsx`, `src/components/TaskForm.tsx`
+- Verification: `npm test`
+- **Evaluate:** UI displays tasks, forms work, data round-trips to API
+````
+
+**Rules:**
+- `[checkpoint]` tasks MUST include an `**Evaluate:**` line describing what to
+  test from the user's perspective (not implementation details)
+- The last task is always an implicit checkpoint (final evaluation)
+- At least one explicit `[checkpoint]` must exist in the plan
+- The plan header should include a `**Dev server:**` field if the app needs
+  a running server for evaluation
+
+**When to add checkpoints:**
+- After tasks that produce a working, user-facing feature
+- After integrating multiple components into a testable flow
+- NOT after pure scaffolding, schema, or config tasks
+
+Plans that use `subagent-driven-development` or `executing-plans` as their
+sub-skill do not need checkpoint annotations.
+
 ## Plan Review Loop
 
 After writing the complete plan:
@@ -128,13 +157,20 @@ After writing the complete plan:
 
 After saving the plan, offer execution choice:
 
-**"Plan complete and saved to `docs/superpowers/plans/<filename>.md`. Two execution options:**
+**"Plan complete and saved to `docs/superpowers/plans/<filename>.md`. Execution options:**
 
-**1. Subagent-Driven (recommended)** - I dispatch a fresh subagent per task, review between tasks, fast iteration
+**1. Build-and-Evaluate (recommended for plans with checkpoints)** - Implements via subagent-driven-development with adversarial evaluation at checkpoints. Evaluator subagent tests the running app independently.
 
-**2. Inline Execution** - Execute tasks in this session using executing-plans, batch execution with checkpoints
+**2. Subagent-Driven** - I dispatch a fresh subagent per task, review between tasks, fast iteration. No end-user evaluation.
+
+**3. Inline Execution** - Execute tasks in this session using executing-plans, batch execution with checkpoints for review.
 
 **Which approach?"**
+
+**If Build-and-Evaluate chosen:**
+- **REQUIRED SUB-SKILL:** Use superpowers:build-and-evaluate
+- Wraps subagent-driven-development with evaluator loop at `[checkpoint]` tasks
+- Human reviews evaluation results at each checkpoint
 
 **If Subagent-Driven chosen:**
 - **REQUIRED SUB-SKILL:** Use superpowers:subagent-driven-development
